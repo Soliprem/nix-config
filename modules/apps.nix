@@ -14,6 +14,7 @@
       xleak
       drawy
       impression
+      immich-go
       openai-whisper
       cinny-desktop
       gomuks-web
@@ -27,7 +28,7 @@
       super-productivity
       anki-bin
       appimage-run
-      darktable
+      (darktable.override {withAi = true;})
       gale
       gowall
       imv
@@ -39,7 +40,7 @@
       obsidian
       zotero
       papers
-      losange
+      # losange
       zathura
       sioyek
       gimp

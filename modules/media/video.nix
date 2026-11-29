@@ -26,7 +26,7 @@
     environment.systemPackages = with pkgs; [
       ffmpeg
       (mpv.override {scripts = [mpvScripts.mpris];})
-      stremioFixed
+      # stremioFixed
       kdePackages.qtmultimedia
     ];
     programs.obs-studio = {
