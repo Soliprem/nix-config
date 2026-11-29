@@ -63,11 +63,47 @@ _: {
         ${ip} -4 rule add pref 5200 fwmark 0x80000/0xff0000 lookup 41641
         ${ip} -4 rule del pref 5201 2>/dev/null || true
         ${ip} -4 rule add pref 5201 to 49.12.104.79/32 ipproto tcp dport 22 lookup 41641
-        ${ip} -4 rule del pref 5202 2>/dev/null || true
-        ${ip} -4 rule add pref 5202 to 199.232.133.91/32 ipproto tcp dport 443 lookup 41641
         ${syncUplink}
       '';
       postStop = "${ip} -4 rule del pref 5200 2>/dev/null || true";
+    };
+
+    # Send nix-daemon's tunnel-bound traffic (substitutions, fetchers) over
+    # the uplink by cgroup rather than by CDN address, which keeps moving.
+    # Rerouting after the source address is picked needs masquerading. There
+    # is no IPv6 uplink, so IPv6 attempts get reset and curl falls back to
+    # IPv4. Lix spawns a nix-daemon@ instance per connection, all under one
+    # slice; xt_cgroup resolves the path when a rule is added, so the slice
+    # is started first and kept for the rules' lifetime.
+    systemd.services.nix-skip-proton = let
+      ipt = "${pkgs.iptables}/bin/iptables";
+      ip6t = "${pkgs.iptables}/bin/ip6tables";
+      slice = "system-nix\\x2ddaemon.slice";
+      cgroup = "'system.slice/${slice}'";
+      mark = "0x1000000/0x1000000";
+    in {
+      description = "Route nix-daemon's traffic around ProtonVPN";
+      wantedBy = ["multi-user.target"];
+      requires = [slice];
+      after = [slice];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        ${ipt} -t mangle -N nix-skip-proton 2>/dev/null || ${ipt} -t mangle -F nix-skip-proton
+        ${ipt} -t mangle -C OUTPUT -o proton0 -j nix-skip-proton 2>/dev/null ||
+          ${ipt} -t mangle -A OUTPUT -o proton0 -j nix-skip-proton
+        ${ipt} -t mangle -A nix-skip-proton -m cgroup --path ${cgroup} -j MARK --set-xmark ${mark}
+        ${ipt} -t nat -C POSTROUTING -m mark --mark ${mark} -j MASQUERADE 2>/dev/null ||
+          ${ipt} -t nat -A POSTROUTING -m mark --mark ${mark} -j MASQUERADE
+        ${ip6t} -N nix-skip-proton 2>/dev/null || ${ip6t} -F nix-skip-proton
+        ${ip6t} -C OUTPUT -o proton0 -j nix-skip-proton 2>/dev/null ||
+          ${ip6t} -A OUTPUT -o proton0 -j nix-skip-proton
+        ${ip6t} -A nix-skip-proton -m cgroup --path ${cgroup} -p tcp -j REJECT --reject-with tcp-reset
+        ${ip} -4 rule del pref 5202 2>/dev/null || true
+        ${ip} -4 rule add pref 5202 fwmark ${mark} lookup 41641
+      '';
     };
   };
   flake.modules.nixos.desktop-networking = {pkgs, ...}: {
