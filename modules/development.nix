@@ -4,6 +4,8 @@
       codex
       claude-code
       t3code
+      pi-coding-agent
+      pi-acp
       antigravity-cli
       antigravity-acp
       zk
