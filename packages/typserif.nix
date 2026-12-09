@@ -13,13 +13,13 @@
   git,
   openssh,
 }: let
-  version = "2.4.1";
+  version = "2.4.1-unstable-2026-12-08";
 
   src = fetchFromGitHub {
     owner = "SirBlobby";
     repo = "Typserif";
-    tag = version;
-    hash = "sha256-Ns4jlxI1xOG7R51a/YJqzaeQ2GBa5SqkNxQmDd7fRRk=";
+    rev = "35b198fb4b2a68863ef8f5eaae47026b9f1ce169";
+    hash = "sha256-N+1V1tcCDlT4jVzNkyT1C3ZbeC93gvihSSDv0LwOflc=";
   };
 
   # Upstream's `typst` gitlink has no .gitmodules entry; the Dockerfile clones this commit.
@@ -52,7 +52,7 @@
       runHook postInstall
     '';
 
-    outputHash = "sha256-SXBP8aZEACuI+J0ZbGyvoNfm39ulp6G20CL0Czt/Y8Q=";
+    outputHash = "sha256-V7og3La22hssyuDK3MuZJIG9Lb9zzKY2VON9iRIFj3g=";
     outputHashMode = "recursive";
   };
 
@@ -90,7 +90,7 @@ in
 
     cargoRoot = "server";
     buildAndTestSubdir = "server";
-    cargoHash = "sha256-uLFcNnLTrHt86USCWeyifezOw4F9Am/Lbpxq099YkvQ=";
+    cargoHash = "sha256-PxYydCck0w/vEZHxCAbnjP6toJOxz38F96n6qP1mjCI=";
 
     nativeBuildInputs = [makeBinaryWrapper pkg-config];
     buildInputs = [openssl sqlite];
