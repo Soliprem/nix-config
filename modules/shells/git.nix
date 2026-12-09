@@ -29,9 +29,9 @@
             user = "Soliprem";
           };
           user = {
-            email = "franci.solidoro@gmail.com";
+            email = "me@soliprem.eu";
             name = "Soliprem";
-            signingKey = "4FD6B0D51C9AB6BD";
+            signingKey = "FBD7572DC702AA94535BB0DBE3634B83360048B7!";
           };
           url = {
             "ssh://git@github.com/" = {

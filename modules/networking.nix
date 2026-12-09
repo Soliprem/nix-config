@@ -1,4 +1,8 @@
-_: {
+{config, ...}: {
+  flake.modules.nixos.ssh-host-keys = {options, ...}: {
+    services.openssh.hostKeys = builtins.filter (key: key.type != "rsa") options.services.openssh.hostKeys.default;
+  };
+
   flake.modules.nixos.networking = {pkgs, ...}: let
     ip = "${pkgs.iproute2}/bin/ip";
     # Points table 41641 at the physical uplink, skipping Proton's kill switch.
@@ -11,6 +15,8 @@ _: {
         done
     '';
   in {
+    imports = [config.flake.modules.nixos.ssh-host-keys];
+
     networking = {
       # These HTTPS sites reach Caddy over Tailscale.
       # Mail stays public: isync/msmtp connect directly.

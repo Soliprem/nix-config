@@ -83,20 +83,20 @@
             private-key = "%{file:/run/credentials/stalwart.service/tls-key}%";
             default = true;
           };
-          signature.rsa = {
-            algorithm = "rsa-sha256";
+          signature.ed25519 = {
+            algorithm = "ed25519-sha256";
             domain = "soliprem.eu";
-            selector = "dkim";
+            selector = "ed20261130";
             private-key = "%{file:/run/credentials/stalwart.service/dkim-private-key}%";
           };
           auth.dkim.sign = [
             {
               "if" = "sender_domain == 'soliprem.eu'";
-              "then" = "['rsa']";
+              "then" = "['ed25519']";
             }
             {"else" = "false";}
           ];
-          auth.arc.seal = "'rsa'";
+          auth.arc.seal = "'ed25519'";
         };
       };
 
