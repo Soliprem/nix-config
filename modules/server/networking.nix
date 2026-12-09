@@ -102,6 +102,7 @@
           "stalwart"
           "calendar"
           "dav"
+          "typst"
         ];
       };
     };
